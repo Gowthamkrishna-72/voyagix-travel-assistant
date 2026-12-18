@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voyagix — Smart Travel & Booking Intelligence</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+  <!-- ==================== TOP NAV ==================== -->
+  <header class="nav" id="nav">
+    <div class="nav-inner">
+      <a class="logo" href="#/" onclick="Router.go('/')">
+        <span class="logo-mark">✦</span>
+        <span class="logo-text">Voyag<span>ix</span></span>
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="#/" data-route="/">Home</a>
+        <a href="#/search" data-route="/search">Hotels</a>
+        <a href="#/flights" data-route="/flights">Flights</a>
+        <a href="#/activities" data-route="/activities">Activities</a>
+        <a href="#/bookings" data-route="/bookings">My Trips</a>
+        <a href="#/payments" data-route="/payments">Payments</a>
+        <a href="#/analytics" data-route="/analytics">Insights</a>
+        <a href="#/assistant" data-route="/assistant">AI Assistant</a>
+        <a href="#/agent" data-route="/agent" id="navAgent" class="hidden nav-highlight">Agent Workspace</a>
+        <a href="#/admin" data-route="/admin" id="navAdmin" class="hidden nav-highlight admin-pill">Admin Panel</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn ghost" id="btnTheme" title="Toggle theme">🌙</button>
+        <div id="authArea">
+          <button class="btn ghost" onclick="Auth.openModal('login')">Sign in</button>
+          <button class="btn primary" onclick="Auth.openModal('register')">Get started</button>
+        </div>
+        <div id="userArea" class="user-chip hidden" onclick="Auth.openProfile()">
+          <div class="avatar" id="userAvatar">A</div>
+          <div class="user-meta">
+            <span id="userName">user</span>
+            <span id="userRole" class="role-badge">CUSTOMER</span>
+          </div>
+        </div>
+        <button class="btn ghost hidden" id="btnLogout" onclick="Auth.logout()">Sign out</button>
+      </div>
+      <button class="nav-burger" onclick="document.getElementById('navLinks').classList.toggle('open')">☰</button>
+    </div>
+  </header>
+  <!-- ==================== ROUTED VIEW ==================== -->
+  <main id="view"></main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <div class="logo"><span class="logo-mark">✦</span><span class="logo-text">Voyag<span>ix</span></span></div>
+        <p>Next-gen travel booking and AI exploration powered by MySQL relational schema.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <a href="#/search">Stays and hotels</a>
+        <a href="#/flights">Flights</a>
+        <a href="#/activities">Adventures</a>
+      </div>
+      <div>
+        <h4>Management</h4>
+        <a href="#/agent">Agent Hub</a>
+        <a href="#/admin">Admin Panel</a>
+        <a href="#/analytics">Insights</a>
+      </div>
+      <div>
+        <h4>System</h4>
+        <a href="#/assistant">AI Copilot</a>
+        <a href="#/payments">Payments</a>
+        <a href="#/bookings">Trips</a>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2026 Voyagix · Full-Stack DBMS Architecture · Built with Spring JDBC & MySQL</div>
+  </footer>
+
+  <!-- ==================== CHATBOT FAB + PANEL ==================== -->
+  <button class="chat-fab" id="chatFab" onclick="Chat.toggle()" title="Ask Voyagix AI">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+    </svg>
+    <span class="chat-fab-badge" id="chatFabBadge">AI</span>
+  </button>
+
+  <aside class="chat-panel" id="chatPanel" aria-hidden="true">
+    <div class="chat-header">
+      <div class="chat-title">
+        <div class="chat-avatar">✦</div>
+        <div>
+          <div><b>Voyagix AI Copilot</b></div>
+          <div class="chat-sub">Online · powered by Gemini + SQL Engine</div>
+        </div>
+      </div>
+      <button class="btn ghost" onclick="Chat.toggle()">✕</button>
+    </div>
+
+    <div class="chat-suggest" id="chatSuggest">
+      <button data-prompt="Find 4-star hotels in Goa under 5000 with a pool">4★ Goa hotels ≤ ₹5000</button>
+      <button data-prompt="Recommend a beach destination for 5 days">Beach for 5 days</button>
+      <button data-prompt="Cheapest hotels in Kerala">Cheap Kerala stays</button>
+    </div>
+
+    <div class="chat-body" id="chatBody">
+      <div class="msg bot">
+        <div class="bubble">Hi 👋 I'm Voyagix AI. Ask me to find stays, recommend destinations, or check flight routes!
+        </div>
+      </div>
+    </div>
+
+    <form class="chat-input" onsubmit="Chat.send(event)">
+      <input id="chatInput" placeholder="Ask anything… e.g. best hotels in Manali under ₹4000" autocomplete="off" />
+      <button type="submit" class="btn primary">Send</button>
+    </form>
+  </aside>
+
+  <!-- ==================== AUTH MODAL ==================== -->
+  <div class="modal-backdrop" id="authModal" aria-hidden="true">
+    <div class="modal card" role="dialog">
+      <button class="modal-close" onclick="Auth.closeModal()">✕</button>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="login" onclick="Auth.switchTab('login')">Sign in</button>
+        <button class="tab" data-tab="register" onclick="Auth.switchTab('register')">Create account</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm" class="form" onsubmit="Auth.login(event)">
+        <h2>Welcome back</h2>
+        <p class="muted">Sign in to book trips and chat with your AI copilot.</p>
+
+        <label>Username
+          <input name="username" required minlength="3" placeholder="alice" autocomplete="username" />
+        </label>
+        <label>Password
+          <input name="password" type="password" required minlength="6" placeholder="••••••••"
+            autocomplete="current-password" />
+        </label>
+
+        <div class="hint">Demo: <code>alice / alice123</code>, <code>agent / agent123</code>,
+          <code>admin / admin123</code></div>
+        <button class="btn primary block" type="submit">Sign in</button>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="registerForm" class="form hidden" onsubmit="Auth.register(event)">
+        <h2>Create your account</h2>
+        <p class="muted">Free forever. No credit card needed.</p>
+
+        <div class="row">
+          <label>Username <input name="username" required minlength="3" placeholder="traveler01" /></label>
+          <label>Full name <input name="fullName" placeholder="Jane Doe" /></label>
+        </div>
+        <div class="row">
+          <label>Email <input name="email" type="email" placeholder="jane@mail.com" /></label>
+          <label>Phone <input name="phone" pattern="\d{10}" placeholder="9876543210" title="10 digits" /></label>
+        </div>
+        <label>Address <input name="address" placeholder="221B Baker Street" /></label>
+        <label>Password <input name="password" type="password" required minlength="6"
+            placeholder="At least 6 characters" /></label>
+
+        <button class="btn primary block" type="submit">Create account</button>
+      </form>
+    </div>
+  </div>
+  <!-- ==================== TOASTS ==================== -->
+  <div id="toasts" class="toasts"></div>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/bookings.js"></script>
+  <script src="js/flights.js"></script>
+  <script src="js/activities.js"></script>
+  <script src="js/payments.js"></script>
+  <script src="js/agent.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/chatbot.js"></script>
+  <script src="js/app.js"></script>
+</body>
+
+</html>
