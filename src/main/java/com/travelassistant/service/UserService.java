@@ -2,6 +2,8 @@ package com.travelassistant.service;
 
 import com.travelassistant.dao.UserDao;
 import com.travelassistant.dto.Dtos.*;
+import com.travelassistant.exception.ResourceNotFoundException;
+import com.travelassistant.exception.UsernameAlreadyExistsException;
 import com.travelassistant.model.User;
 import com.travelassistant.security.EncryptionUtil;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -23,16 +25,17 @@ public class UserService {
 
 	@Transactional
 	public AuthRes register(RegisterReq r) {
-		if (users.findByUsername(r.getUsername()).isPresent()) {
-			throw new RuntimeException("Username taken");
+		String username = r.getUsername().trim();
+		if (users.findByUsername(username).isPresent()) {
+			throw new UsernameAlreadyExistsException("Username is already taken");
 		}
 		User u = new User();
-		u.setUsername(r.getUsername());
+		u.setUsername(username);
 		u.setPasswordHash(encoder.encode(r.getPassword()));// BCrypt
-		u.setFullName(r.getFullName());
-		u.setEmail(r.getEmail());
-		u.setPhoneEncrypted(crypto.encrypt(r.getPhone()));// AES
-		u.setAddressEncrypted(crypto.encrypt(r.getAddress()));// AES
+		u.setFullName(r.getFullName() != null ? r.getFullName().trim() : null);
+		u.setEmail(r.getEmail() != null ? r.getEmail().trim() : null);
+		u.setPhoneEncrypted(crypto.encrypt(r.getPhone()));// AES-GCM
+		u.setAddressEncrypted(crypto.encrypt(r.getAddress()));// AES-GCM
 		u.setRole(User.Role.CUSTOMER);
 		u.setClearance(User.Clearance.CONFIDENTIAL);
 		u.setEnabled(true);
@@ -42,12 +45,14 @@ public class UserService {
 	}
 
 	public User require(String username) {
-		return users.findByUsername(username).orElseThrow(() -> new RuntimeException("User not found"));
+		return users.findByUsername(username)
+				.orElseThrow(() -> new ResourceNotFoundException("User not found"));
 	}
 
 	@org.springframework.transaction.annotation.Transactional
 	public User updateProfile(Long userId, UpdateProfileReq r) {
-		User u = users.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
+		User u = users.findById(userId)
+				.orElseThrow(() -> new ResourceNotFoundException("User not found"));
 		if (r.getFullName() != null)
 			u.setFullName(r.getFullName());
 		if (r.getEmail() != null)

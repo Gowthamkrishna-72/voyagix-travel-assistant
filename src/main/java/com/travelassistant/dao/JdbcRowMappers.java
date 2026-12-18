@@ -139,7 +139,7 @@ public final class JdbcRowMappers {
 	public static final RowMapper<Payment> PAYMENT = (rs, n) -> {
 		Payment p = new Payment();
 		p.setPaymentId(rs.getLong("payment_id"));
-		p.setBookingId(rs.getLong("booking_id"));
+		p.setBookingId((Long) rs.getObject("booking_id"));
 		p.setFlightBookingId((Long) rs.getObject("flight_booking_id"));
 	    p.setActivityBookingId((Long) rs.getObject("activity_booking_id"));
 		p.setAmount(rs.getBigDecimal("amount"));

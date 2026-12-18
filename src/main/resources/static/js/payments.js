@@ -75,7 +75,7 @@ const Payments = (() => {
         // Format the reference (either booking_id or reference_type + reference_id)
 		let bookingRef = '—';
 		if (p.bookingId) {
-		    bookingRef = `<span style="font-weight:600;">${p.referenceType} #${p.bookingId}</span>`;
+		    bookingRef = `<span style="font-weight:600;">${UI.escapeHtml(p.referenceType)} #${p.bookingId}</span>`;
 		} else if (p.flightBookingId) {
 		    bookingRef = `<span style="font-weight:600;">FLIGHT #${p.flightBookingId}</span>`;
 		} else if (p.activityBookingId) {
@@ -87,15 +87,15 @@ const Payments = (() => {
                   <td style="padding:12px">${bookingRef}</td>
                   <td style="padding:12px">
                     <span style="font-weight:600; color:${isRefund ? 'var(--danger)' : 'var(--text)'}">
-                      ${isRefund ? '↩ ' : ''}${p.method ?? '—'}
+                      ${isRefund ? '↩ ' : ''}${UI.escapeHtml(p.method ?? '—')}
                     </span>
                   </td>
-				  <td style="padding:12px; font-family:monospace;">${p.cardLastFourDigitsEncrypted || '—'}</td>
+				  <td style="padding:12px; font-family:monospace;">${UI.escapeHtml(p.cardLastFourDigitsEncrypted || '—')}</td>
                   <td style="padding:12px; color:${amountColor}; font-weight:700">
                     ${amountPrefix}${UI.money(p.amount)}
                   </td>
                   <td style="padding:12px">
-                    <span class="status ${statusClass}">${p.status}</span>
+                    <span class="status ${statusClass}">${UI.escapeHtml(p.status)}</span>
                   </td>
                   <td style="padding:12px; color:var(--text-muted); font-size:13px">
                     ${p.paidAt ? new Date(p.paidAt).toLocaleString() : '—'}
@@ -106,7 +106,7 @@ const Payments = (() => {
           </table>
         </div>`;
     } catch (err) {
-      document.getElementById('payList').innerHTML = `<p class="muted">Failed: ${err.message}</p>`;
+      document.getElementById('payList').innerHTML = `<p class="muted">Failed: ${UI.escapeHtml(err.message)}</p>`;
     }
   }
   return { renderPayments };

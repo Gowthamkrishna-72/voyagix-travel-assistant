@@ -24,14 +24,17 @@ public class ActivityBookingController {
 	}
 
 	public static class Req {
+		@jakarta.validation.constraints.NotNull(message = "Activity ID is required")
 		public Long activityId;
 		@DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
 		public LocalDate activityDate;
+		@jakarta.validation.constraints.Min(value = 1, message = "Quantity must be at least 1")
+		@jakarta.validation.constraints.Max(value = 10, message = "Maximum 10 tickets per booking")
 		public Integer quantity;
 	}
 
 	@PostMapping
-	public ActivityBooking create(Authentication auth, @RequestBody Req r) {
+	public ActivityBooking create(Authentication auth, @jakarta.validation.Valid @RequestBody Req r) {
 		User u = users.findByUsername(auth.getName()).orElseThrow();
 		LocalDate date = r.activityDate != null ? r.activityDate : LocalDate.now().plusDays(1);
 		return svc.book(u.getUserId(), r.activityId, date, r.quantity == null ? 1 : r.quantity);

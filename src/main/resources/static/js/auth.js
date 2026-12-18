@@ -109,15 +109,15 @@ const Auth = (() => {
         
         <!-- Read-Only Info -->
         <div style="display:flex; gap:12px; margin-bottom:20px; background:var(--surface-2); padding:12px; border-radius:10px">
-          <div style="flex:1"><span class="muted" style="font-size:12px">Username</span><div style="font-weight:600">${profileData.username}</div></div>
-          <div style="flex:1"><span class="muted" style="font-size:12px">Role</span><div style="font-weight:600">${profileData.role}</div></div>
+          <div style="flex:1"><span class="muted" style="font-size:12px">Username</span><div style="font-weight:600">${UI.escapeHtml(profileData.username)}</div></div>
+          <div style="flex:1"><span class="muted" style="font-size:12px">Role</span><div style="font-weight:600">${UI.escapeHtml(profileData.role)}</div></div>
         </div>
 
         <form id="profileForm" class="form">
-          <label>Full name <input name="fullName" value="${profileData.fullName || ''}" placeholder="Jane Doe"/></label>
-          <label>Email <input name="email" type="email" value="${profileData.email || ''}" placeholder="jane@mail.com"/></label>
-          <label>Phone (10 digits) <input name="phone" pattern="\\d{10}" value="${profileData.phone || ''}" placeholder="9876543210"/></label>
-          <label>Address <input name="address" value="${profileData.address || ''}" placeholder="221B Baker Street"/></label>
+          <label>Full name <input name="fullName" value="${UI.escapeHtml(profileData.fullName || '')}" placeholder="Jane Doe"/></label>
+          <label>Email <input name="email" type="email" value="${UI.escapeHtml(profileData.email || '')}" placeholder="jane@mail.com"/></label>
+          <label>Phone (10 digits) <input name="phone" pattern="\\d{10}" value="${UI.escapeHtml(profileData.phone || '')}" placeholder="9876543210"/></label>
+          <label>Address <input name="address" value="${UI.escapeHtml(profileData.address || '')}" placeholder="221B Baker Street"/></label>
           <button class="btn primary block" type="submit">Save changes</button>
         </form>
       </div>`;

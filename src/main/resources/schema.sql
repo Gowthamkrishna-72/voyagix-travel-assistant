@@ -33,6 +33,8 @@ create table if not exists hotels(
 	wifi boolean default false,
 	breakfast boolean default false,
 	room_capacity int not null default 2,
+	index idx_hotels_destination (destination_id),
+	index idx_hotels_price (price_per_night),
 	constraint foreign_key_hotel_destination foreign key(destination_id) references destinations(destination_id)
 );
 create table if not exists activities(
@@ -42,6 +44,7 @@ create table if not exists activities(
 	category varchar(64),
 	price decimal(10,2),
 	duration_hours int,
+	index idx_activities_destination (destination_id),
 	constraint foreign_key_activity_destination foreign key(destination_id) references destinations(destination_id)
 );
 create table if not exists flights(
@@ -51,6 +54,7 @@ create table if not exists flights(
     departure_city varchar(64),
     price decimal(10,2),
     departure_time datetime,
+    index idx_flights_destination (destination_id),
     constraint foreign_key_flight_destination foreign key(destination_id) references destinations(destination_id)
 );
 create table if not exists bookings(
@@ -66,6 +70,7 @@ create table if not exists bookings(
     total_amount decimal(10,2),
     status varchar(32) default 'CONFIRMED',
     created_at timestamp default current_timestamp,
+    index idx_bookings_user (user_id),
     constraint foreign_key_booking_user foreign key(user_id) references users(user_id),
     constraint foreign_key_booking_destination foreign key(destination_id) references destinations(destination_id),
     constraint foreign_key_booking_hotel foreign key(hotel_id) references hotels(hotel_id) 

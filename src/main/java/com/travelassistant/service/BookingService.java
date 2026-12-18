@@ -38,12 +38,16 @@ public class BookingService {
 	public Booking create(Long userId, CreateBookingReq r) {
 		long nights = ChronoUnit.DAYS.between(r.getCheckIn(), r.getCheckOut());
 		if (nights <= 0)
-			throw new RuntimeException("Check-out must be after check-in");
+			throw new IllegalArgumentException("Check-out must be after check-in");
 
-		Hotel h = hotelDao.findById(r.getHotelId()).orElseThrow(() -> new RuntimeException("Hotel not found"));
+		Hotel h = hotelDao.findById(r.getHotelId())
+				.orElseThrow(() -> new IllegalArgumentException("Hotel not found"));
+		if (r.getDestinationId() != null && !h.getDestinationId().equals(r.getDestinationId())) {
+			throw new IllegalArgumentException("Selected hotel does not belong to the chosen destination");
+		}
 
-		// ★ Calculate rooms based on guests and capacity
-		int guests = (r.getGuests() != null && r.getGuests() > 0) ? r.getGuests() : 1;
+		// Calculate rooms based on guests and capacity
+		int guests = (r.getGuests() != null && r.getGuests() > 0) ? Math.min(20, r.getGuests()) : 1;
 		int capacity = (h.getRoomCapacity() != null && h.getRoomCapacity() > 0) ? h.getRoomCapacity() : 2;
 		int rooms = (guests + capacity - 1) / capacity; // CEIL division
 

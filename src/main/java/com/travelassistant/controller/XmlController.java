@@ -233,18 +233,27 @@ public class XmlController {
 	// ==========================================
 	@PostMapping(value = "/import", consumes = MediaType.APPLICATION_XML_VALUE)
 	public Booking importXml(Authentication auth, @RequestBody ItineraryXml xml) {
+		if (xml == null || xml.destinationName == null || xml.destinationName.isBlank()) {
+			throw new IllegalArgumentException("XML must include <DestinationName>");
+		}
+		if (xml.hotel == null || xml.hotel.name == null || xml.hotel.name.isBlank()) {
+			throw new IllegalArgumentException("XML must include <Accommodation><HotelName>");
+		}
+		if (xml.dates == null || xml.dates.checkIn == null || xml.dates.checkOut == null) {
+			throw new IllegalArgumentException("XML must include <Dates><CheckIn> and <CheckOut>");
+		}
 		User u = users.findByUsername(auth.getName()).orElseThrow();
 
 		// 1. Destination ID
-		List<Destination> destMatches = destinations.findByNameContainingIgnoreCase(xml.destinationName);
+		List<Destination> destMatches = destinations.findByNameContainingIgnoreCase(xml.destinationName.trim());
 		if (destMatches.isEmpty())
-			throw new RuntimeException("Destination not found: " + xml.destinationName);
+			throw new IllegalArgumentException("Destination not found: " + xml.destinationName);
 		Long destinationId = destMatches.get(0).getDestinationId();
 
 		// 2. Hotel ID
-		List<Hotel> hotelMatches = hotels.findByNameContainingIgnoreCase(xml.hotel.name);
+		List<Hotel> hotelMatches = hotels.findByNameContainingIgnoreCase(xml.hotel.name.trim());
 		if (hotelMatches.isEmpty())
-			throw new RuntimeException("Hotel not found: " + xml.hotel.name);
+			throw new IllegalArgumentException("Hotel not found: " + xml.hotel.name);
 		Long hotelId = hotelMatches.get(0).getHotelId();
 
 		// 3. Flight ID (Optional)

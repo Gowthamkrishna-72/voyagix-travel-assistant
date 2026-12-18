@@ -1,0 +1,9 @@
+.git
+.env
+.env.*
+target
+.vscode
+.settings
+.classpath
+.project
+*.log

@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, feat/* ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: test_root_password
+          MYSQL_DATABASE: travel_assistant_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -u root -ptest_root_password"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Run unit and integration tests
+        env:
+          TEST_DB_URL: jdbc:mysql://localhost:3306/travel_assistant_test?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+          TEST_DB_USERNAME: root
+          TEST_DB_PASSWORD: test_root_password
+        run: mvn -B test
+
+      - name: Build production JAR
+        run: mvn -B package -DskipTests

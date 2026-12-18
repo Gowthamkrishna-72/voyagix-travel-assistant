@@ -56,5 +56,16 @@ const UI = (() => {
       `<div class="skel skel-card"></div>`).join('');
   }
 
-  return { toast, openModal, closeModal, money, hotelImage, destImage, skeletons };
+  function escapeHtml(str) {
+    if (str == null) return '';
+    return String(str).replace(/[&<>"']/g, c => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[c]));
+  }
+
+  return { toast, openModal, closeModal, money, hotelImage, destImage, skeletons, escapeHtml };
 })();

@@ -158,7 +158,7 @@ public class HotelDao {
 				"""
 						select u.user_id,u.username,u.role,coalesce(SUM(b.total_amount),0) as total_spent,count(b.booking_id) as bookings
 						from users as u
-						left join bookings b on u.user_id=b.user_id
+						left join bookings b on u.user_id=b.user_id and b.status <> 'CANCELLED'
 						group by u.user_id, u.username, u.role
 						order by total_spent desc
 						""",

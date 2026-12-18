@@ -34,7 +34,8 @@ public class BookingDao {
 	}
 
 	public java.math.BigDecimal totalRevenue() {
-		java.math.BigDecimal rev = jdbc.queryForObject("select coalesce(sum(total_amount), 0) from bookings",
+		java.math.BigDecimal rev = jdbc.queryForObject(
+				"select coalesce(sum(total_amount), 0) from bookings where status <> 'CANCELLED'",
 				java.math.BigDecimal.class);
 		return rev == null ? java.math.BigDecimal.ZERO : rev;
 	}

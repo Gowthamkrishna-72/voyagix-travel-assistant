@@ -22,12 +22,15 @@ public class FlightBookingController {
 	}
 
 	public static class CreateFlightBookingReq {
+		@jakarta.validation.constraints.NotNull(message = "Flight ID is required")
 		public Long flightId;
+		@jakarta.validation.constraints.Min(value = 1, message = "At least 1 passenger required")
+		@jakarta.validation.constraints.Max(value = 9, message = "Maximum 9 passengers per booking")
 		public Integer passengers;
 	}
 
 	@PostMapping
-	public FlightBooking create(Authentication auth, @RequestBody CreateFlightBookingReq req) {
+	public FlightBooking create(Authentication auth, @jakarta.validation.Valid @RequestBody CreateFlightBookingReq req) {
 		User u = users.findByUsername(auth.getName()).orElseThrow();
 		int pax = req.passengers == null ? 1 : req.passengers;
 		return service.book(u.getUserId(), req.flightId, pax);

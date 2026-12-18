@@ -1,6 +1,15 @@
 const API = (() => {
+  function getCookie(name) {
+    const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+    return match ? decodeURIComponent(match[1]) : null;
+  }
+
   async function request(path, { method = 'GET', body, headers = {} } = {}) {
     const opts = { method, credentials: 'same-origin', headers: { ...headers } };
+    if (!['GET', 'HEAD', 'OPTIONS', 'TRACE'].includes(method.toUpperCase())) {
+      const xsrf = getCookie('XSRF-TOKEN');
+      if (xsrf) opts.headers['X-XSRF-TOKEN'] = xsrf;
+    }
     if (body !== undefined) {
       opts.headers['Content-Type'] = 'application/json';
       opts.body = typeof body === 'string' ? body : JSON.stringify(body);

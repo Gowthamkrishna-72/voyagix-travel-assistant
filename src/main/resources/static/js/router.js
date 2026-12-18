@@ -18,7 +18,7 @@ const Router = (() => {
     } catch (err) {
       container.innerHTML = `<div class="card" style="padding:28px">
         <h2>Something went wrong</h2>
-        <p class="muted">${err.message || err}</p></div>`;
+        <p class="muted">${UI.escapeHtml(err.message || err)}</p></div>`;
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }

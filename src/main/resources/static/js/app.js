@@ -162,7 +162,7 @@ function renderAssistant(root) {
         <div class="msg bot"><div class="bubble">Hi! Try: "Find 4-star hotels in Goa under 5000 with a pool" or "Recommend a beach trip for 4 days".</div></div>
       </div>
       <form onsubmit="App.inlineSend(event)" style="display:flex;gap:8px;margin-top:16px">
-        <input id="inlineInput" placeholder="Ask TravelAI…" style="flex:1;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--bg-elev);color:var(--text)" autocomplete="off"/>
+        <input id="inlineInput" placeholder="Ask Voyagix AI…" style="flex:1;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--bg-elev);color:var(--text)" autocomplete="off"/>
         <button class="btn primary" type="submit">Send</button>
       </form>
     </div>`;
@@ -243,7 +243,7 @@ const App = (() => {
     input.value = '';
 
     const body = document.getElementById('inlineChatBody');
-    body.insertAdjacentHTML('beforeend', `<div class="msg user"><div class="bubble">${text}</div></div>`);
+    body.insertAdjacentHTML('beforeend', `<div class="msg user"><div class="bubble">${UI.escapeHtml(text)}</div></div>`);
     body.insertAdjacentHTML('beforeend', `<div class="msg bot" id="typingInline"><div class="bubble"><span class="typing-dots"><span></span><span></span><span></span></span></div></div>`);
     body.scrollTop = body.scrollHeight;
 
@@ -251,16 +251,16 @@ const App = (() => {
       const res = await API.ai.query(text);
       document.getElementById('typingInline')?.remove();
       const cls = res.denied ? 'deny' : 'bot';
-      body.insertAdjacentHTML('beforeend', `<div class="msg ${cls}"><div class="bubble">${res.reply || '—'}</div></div>`);
+      body.insertAdjacentHTML('beforeend', `<div class="msg ${cls}"><div class="bubble">${UI.escapeHtml(res.reply || '—')}</div></div>`);
       if (Array.isArray(res.data) && res.data.length) {
         const html = res.data.slice(0, 5).map(d => d.hotelName
-          ? `<div><b>${d.hotelName}</b> · ${d.destinationName} · ${UI.money(d.pricePerNight)}</div>`
-          : `<div>${JSON.stringify(d).slice(0, 120)}</div>`).join('');
+          ? `<div><b>${UI.escapeHtml(d.hotelName)}</b> · ${UI.escapeHtml(d.destinationName)} · ${UI.money(d.pricePerNight)}</div>`
+          : `<div>${UI.escapeHtml(JSON.stringify(d).slice(0, 120))}</div>`).join('');
         body.insertAdjacentHTML('beforeend', `<div class="msg bot"><div class="bubble result-block">${html}</div></div>`);
       }
     } catch (err) {
       document.getElementById('typingInline')?.remove();
-      body.insertAdjacentHTML('beforeend', `<div class="msg deny"><div class="bubble">${err.message}</div></div>`);
+      body.insertAdjacentHTML('beforeend', `<div class="msg deny"><div class="bubble">${UI.escapeHtml(err.message)}</div></div>`);
     }
     body.scrollTop = body.scrollHeight;
   }

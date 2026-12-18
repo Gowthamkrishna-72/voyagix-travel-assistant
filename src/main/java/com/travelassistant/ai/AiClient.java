@@ -2,8 +2,11 @@ package com.travelassistant.ai;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
@@ -14,14 +17,23 @@ import java.util.regex.Pattern;
 
 @Component
 public class AiClient {
-	@Value("${app.ai.gemini.api-key}")
+	private static final Logger log = LoggerFactory.getLogger(AiClient.class);
+
+	@Value("${app.ai.gemini.api-key:}")
 	private String apiKey;
 
 	@Value("${app.ai.gemini.url}")
 	private String primaryUrl;
 
-	private final RestTemplate rest = new RestTemplate();
+	private final RestTemplate rest;
 	private final ObjectMapper mapper = new ObjectMapper();
+
+	public AiClient() {
+		SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+		factory.setConnectTimeout(5000);
+		factory.setReadTimeout(10000);
+		this.rest = new RestTemplate(factory);
+	}
 
 	private static final String[] BACKUP_MODELS = {
 		"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent",
@@ -63,13 +75,13 @@ public class AiClient {
 						return parsed;
 					}
 				} catch (Exception e) {
-					System.err.println("Gemini attempt failed for " + endpointUrl + ": " + e.getMessage());
+					log.warn("Gemini attempt failed for {}: {}", endpointUrl, e.getMessage());
 				}
 			}
 		}
 
 		// Seamless high-accuracy heuristic NLP fallback when Gemini is offline / overloaded
-		System.out.println("Using intelligent heuristic fallback for query: " + userMessage);
+		log.debug("Using heuristic NLP fallback for travel query");
 		return parseFallback(userMessage);
 	}
 
